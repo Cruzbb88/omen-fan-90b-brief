@@ -2,6 +2,12 @@
 
 **For another AI running on the affected laptop. Task: get the system out of the 90B POST fault WITHOUT another teardown. User reports the fans were working normally a short time ago.**
 
+## Read these in order
+1. [ATTEMPTS.md](ATTEMPTS.md) — everything already tried. Do not re-suggest items on that list.
+2. [NEXT_STEPS.md](NEXT_STEPS.md) — ordered action list with exact commands. Start at Step 1.
+3. [diagnose_90b.ps1](diagnose_90b.ps1) — Windows diagnostic dump.
+4. [linux_diagnose.sh](linux_diagnose.sh) — Linux live-USB diagnostic (the definitive software-vs-hardware test).
+
 ---
 
 ## The case as stated by the user
