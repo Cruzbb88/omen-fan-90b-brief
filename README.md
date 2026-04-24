@@ -30,6 +30,55 @@
 
 ---
 
+## Run this diagnostic BEFORE doing anything else
+
+A full diagnostic script is in this repo: `diagnose_90b.ps1`. It dumps every source of fan / EC / thermal state Windows can see, so software-vs-hardware can be decided from data, not guessing.
+
+On the laptop, in **admin PowerShell**:
+```powershell
+irm https://raw.githubusercontent.com/Cruzbb88/omen-fan-90b-brief/main/diagnose_90b.ps1 | iex
+```
+
+Output is saved to `C:\omen_90b_diag.txt`. The last page is a decision tree — read that first. Key signals:
+
+- `Win32_Fan` empty **AND** no HP WMI classes → install HP CMI driver and re-run
+- HP WMI classes present but fan instances report 0 RPM while system is warm → EC-firmware fault (try EC power drain, then BIOS downgrade)
+- Kernel-Thermal events firing trip points but fans silent → EC sees heat but can't drive fans, same conclusion
+- No thermal zones visible and no fan PnP devices → OS layer is blind; HP's ACPI tables may not have been parsed correctly (check if `hpcmdapi` or HP_WMI drivers failed to load)
+
+## Linux-USB escape hatch (the definitive test)
+
+If the Windows diagnostic is inconclusive, boot a **Linux live USB** (Ubuntu 24.04 or Fedora Workstation from rufus / balenaEtcher). Linux reads the EC directly through sysfs and lm-sensors, completely bypassing HP's Windows stack.
+
+On the live Linux desktop, open a terminal:
+
+```bash
+sudo apt update && sudo apt install -y lm-sensors   # Ubuntu
+sudo sensors-detect --auto
+sensors                                              # prints all fan RPMs + temps
+cat /sys/class/hwmon/hwmon*/name                     # enumerate EC sensor devices
+dmesg | grep -iE 'fan|thermal|acpi|hp_wmi'           # kernel log about EC/fan
+```
+
+Decision:
+- `sensors` shows fans at 0 RPM but the system is warm → EC-firmware fault, fans are instructed but not responding OR cable is broken. Confirms it is NOT a Windows issue.
+- `sensors` shows fans spinning at some RPM → fans physically work. The 90B is a BIOS/POST sensor-reading glitch. Return to Windows; problem is in the POST path only, not the fan itself.
+- `sensors` does not enumerate the fans at all → `hp_wmi` kernel module didn't bind, consistent with the LKML bug family for xf0xxx. Software problem.
+- Fans physically audible in Linux at any point → 100% proof the hardware is fine; the fault is in the Windows/BIOS boot path.
+
+This is the fastest way to get an objective hardware-vs-software verdict without opening the laptop.
+
+## If even Linux shows nothing and EC drain doesn't help
+
+At that point every software avenue is closed. The remaining possibilities are:
+1. Fan cable dislodged / pinched in the region the user worked in (even though the Hall-sensor ribbon is electrically separate, the physical cables run through the same area)
+2. A board-side connector socket was damaged during the ribbon reseat
+3. EC flash is corrupt and needs an external SPI-flash rewrite (not a home job)
+
+The first two require opening the laptop again. The third requires a shop with SPI-programming hardware.
+
+---
+
 ## What 90B actually means — verified
 
 - HP-documented, 90x error family: *"The system has detected that a cooling fan is not operating correctly. Continued operation is not recommended and may cause unpredictable behavior that could result in random shutdown, data loss, or possible system damage."*
