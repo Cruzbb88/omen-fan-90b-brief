@@ -5,8 +5,9 @@
 ## Read these in order
 1. [ATTEMPTS.md](ATTEMPTS.md) — everything already tried. Do not re-suggest items on that list.
 2. [NEXT_STEPS.md](NEXT_STEPS.md) — ordered action list with exact commands. Start at Step 1.
-3. [diagnose_90b.ps1](diagnose_90b.ps1) — Windows diagnostic dump.
-4. [linux_diagnose.sh](linux_diagnose.sh) — Linux live-USB diagnostic (the definitive software-vs-hardware test).
+3. [WINDOWS_ONLY.md](WINDOWS_ONLY.md) — **Windows-only diagnostic path. User does not want Linux. Use this.**
+4. [diagnose_90b.ps1](diagnose_90b.ps1) — Windows diagnostic dump.
+5. [linux_diagnose.sh](linux_diagnose.sh) — Linux live-USB diagnostic (optional escape hatch; user prefers Windows-only).
 
 ---
 
